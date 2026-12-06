@@ -4,6 +4,32 @@ Every release here is a real `git log` you can read yourself — nothing ships
 that isn't in the diff. `omarchy plugin update` shows you this diff before it
 asks you to confirm; this file is the same story in plain language.
 
+## 1.6.1 — 2026-12-05
+
+Found by the Omarchy marketplace's review of 1.6.0.
+
+- **A pet's files are no longer trusted.** When Omarchy Pets is installed,
+  Omatree shows your picked pet on the pot. It read that pet's `pet.json`
+  inside the shell itself, waiting for it, with no limit on its size and no
+  check on what kind of file it was, then handed whatever path the file named
+  to the image decoder. A corrupt, enormous or crafted pet could stall or
+  exhaust the bar, or point the decoder at any file on the machine.
+- Now nothing in the pets folder is read by the shell. One small script
+  (`dev/petscan.py`) looks at it from a child process with a five-second
+  deadline and accepts only: a real folder directly inside the pets folder; a
+  `pet.json` that is a regular file, at most 64 KiB, and a JSON object; and a
+  sprite sheet that is a plain file name in that same folder, a regular file,
+  a PNG or WebP by its first bytes, at most 64 MiB, 16384 a side and 64
+  megapixels. Symlinks are never followed. The squad uses the same look, so it
+  gains the same limits.
+- The look is asynchronous: the pet appears a moment after the bar does,
+  rather than the bar waiting for the pet. The shell layout file is read the
+  same way.
+- `dev/check-petscan.py` runs the script against 26 kinds of hostile pet
+  (symlinked files and folders, path traversal, oversized and deeply nested
+  JSON, a FIFO, files that are not images, images that are too large) and
+  checks that the plugin carries exactly that script.
+
 ## 1.6.0 — 2026-11-23
 
 - **Tend it from a key or a script.** `omarchy-shell tiedeyez.omatree.care

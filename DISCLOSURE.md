@@ -79,7 +79,7 @@ belong to other plugins**, which deserves an explanation rather than a footnote:
 | `~/.local/state/omarchy/settings/weather-current.json` | the weather where you are affects how the tree grows, and whether it is cold enough for snow to lie. Written by Omarchy's weather widget; Omatree only reads it |
 | `~/.local/state/omarchy/omagotchi-state.json` | so the tree knows whether an Omagotchi companion is present and whether it is asleep — a sleeping pet means the tree keeps still and does not sparkle |
 | `~/.config/omarchy/shell.json` | only to see whether the Omarchy Pets widget (`raiden-meixelysia.omarchy-pets`) is in your bar and which pet you picked, so that pet can stand on the pot |
-| `~/.codex/pets/<id>/pet.json` and its sprite sheet | every installed Omarchy Pets pet's own metadata + image (bounded to 8 entries — the squad), to draw its members on the pot and saucer and name them in the panel. Read-only; never modified |
+| `~/.codex/pets/<id>/pet.json` and the first 64 bytes of its sprite sheet | read by a child process, never by the shell itself: each Omarchy Pets pet's metadata and the image's type and size, to draw the squad on the pot and saucer and name its members. Only regular files inside the pet's own folder are accepted (no symlinks; `pet.json` at most 64 KiB; the sheet a plain file name, PNG or WebP, at most 64 MiB, 16384 a side and 64 MP); at most 500 entries are looked at and 8 pets used. The accepted sheet is then decoded by the shell as an image |
 
 All read-only, all other plugins' own files on your disk, and all ignored if
 absent.
@@ -100,7 +100,7 @@ nothing outside the paths listed here.
 | `/usr/bin/mkdir -p` | creating its own state directories |
 | `/usr/bin/sh -c "find \"$1\" … | sort | head -1"` | only when Omarchy Pets is installed and you haven't picked a specific pet — to find the first one. The pets directory is passed as a positional argument, never spliced into the script, and `PATH` is pinned to `/usr/bin`. Lists directory names, reads nothing |
 | `/usr/bin/python3 -I -c "…"` (graft reader) | when you pick a file from the graft inbox: opens it once with `O_NOFOLLOW`, checks that same descriptor is a regular file, and reads at most 16 KiB + 1 byte from it. Symlinks, FIFOs, directories and devices are refused |
-| `/usr/bin/python3 -I -c "…"` (squad scan) | only when Omarchy Pets is installed: reads each pet's `pet.json` under `~/.codex/pets` to collect name, directory and sprite-sheet path — capped at the first 500 entries and 8 valid pets, skips unparseable ones |
+| `/usr/bin/python3 -I -c "…"` (pet scan; the text is `dev/petscan.py`) | only when Omarchy Pets is installed: the bounded look described above, for the picked pet and the squad. It is given the pets folder and the picked pet's id as arguments, never pasted into the script; it reads, never writes; and it is killed if it has not answered in five seconds |
 | `/usr/bin/rm -f` | the one-time removal of the obsolete file described above |
 | `omarchy-notification-send` | a desktop notification — the tree is thirsty, a graft took |
 | `omarchy-shell -q shell summon tiedeyez.omatree` | opening its own panel from the desktop ornament |
