@@ -326,20 +326,19 @@ Item {
   // nobody is watching a shimmer behind a screensaver. The panel instance is
   // only alive while you're looking at it, so it skips the presence gate.
   property real phase: 0
-  // Presence gate for the desktop ornament. Prefer the host's own idle service
-  // -- it already folds in a "stay awake" override and the screensaver/lock
-  // state -- and fall back to a private monitor on a non-omarchy host so the
-  // plugin still behaves on its own. The panel instance never gates on this.
-  readonly property var _idleSvc: root.treeService && root.treeService.shell
-    ? root.treeService.shell.firstPartyServiceFor("omarchy.idle") : null
+  // Presence gate for the desktop ornament: a private idle monitor (it honours
+  // "stay awake" inhibitors) plus the lock state the shell hands every plugin.
+  // The panel instance never gates on this.
+  readonly property bool _sessionLocked: !!(root.treeService && root.treeService.shell
+    && root.treeService.shell.sessionLocked === true)
   IdleMonitor {
     id: _ownIdle
-    enabled: root.onDesktop && !root._idleSvc
+    enabled: root.onDesktop
     timeout: 75
     respectInhibitors: true
   }
   readonly property bool _presenceIdle: root.onDesktop
-    && (root._idleSvc ? root._idleSvc.idle === true : _ownIdle.isIdle)
+    && (_ownIdle.isIdle || root._sessionLocked)
   Timer {
     id: lifeTimer
     interval: 640; repeat: true

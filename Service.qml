@@ -1006,18 +1006,15 @@ Item {
     Quickshell.execDetached([exec, "--app-name", "omatree", "-u", "normal", title, body])
   }
 
-  // Presence: the host's idle service when there is one (it folds in the
-  // screensaver, the lock and "stay awake"), else a private idle monitor. With
-  // neither, every minute counts, as it always did.
-  readonly property var _idleSvc: shell && shell.firstPartyServiceFor
-    ? shell.firstPartyServiceFor("omarchy.idle") : null
+  // Presence: a private idle monitor (it honours "stay awake" inhibitors) plus
+  // the lock state the shell hands every plugin. Third-party plugins don't get
+  // the host's idle service, so Omatree never asks for it.
   IdleMonitor {
     id: ownIdle
-    enabled: !root._idleSvc
     timeout: 300
     respectInhibitors: true
   }
-  readonly property bool present: root._idleSvc ? root._idleSvc.idle !== true : !ownIdle.isIdle
+  readonly property bool present: !ownIdle.isIdle && !(shell && shell.sessionLocked === true)
 
   // -------------------------------------------------------------------------
   // Heartbeats. The minute tick runs the plant's life; the daily tick crosses

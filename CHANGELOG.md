@@ -4,6 +4,17 @@ Every release here is a real `git log` you can read yourself — nothing ships
 that isn't in the diff. `omarchy plugin update` shows you this diff before it
 asks you to confirm; this file is the same story in plain language.
 
+## 1.6.2 — 2026-12-16
+
+Found by the Omarchy marketplace's compatibility check.
+
+- **No more asking for the desktop's idle service.** To tell whether you are
+  at the computer, Omatree asked Omarchy for its own idle service first. Omarchy
+  never gives that service to third-party plugins, so the answer was always
+  "no" and Omatree used its own idle timer every time. The request is gone. The
+  tree now also counts a locked screen as "away", using the lock state Omarchy
+  does give every plugin. Nothing else changes.
+
 ## 1.6.1 — 2026-12-05
 
 Found by the Omarchy marketplace's review of 1.6.0.
