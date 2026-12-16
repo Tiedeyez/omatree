@@ -85,12 +85,11 @@ All read-only, all other plugins' own files on your disk, and all ignored if
 absent.
 
 **Whether you are at the machine.** The tree's needs only move while you are
-here, so Omatree asks the shell's own idle service (`omarchy.idle`: the
-screensaver, lock and "stay awake" state) whether the session is idle. On a
-host without that service it uses Quickshell's `IdleMonitor` (the Wayland
-idle-notify protocol, 5-minute timeout, honouring idle inhibitors). Either way
-it learns one yes/no — idle or not — and nothing about what you are doing: no
-keys, no pointer, no windows. Omatree reads no documents, no browser data, no shell history, and
+here, so Omatree uses Quickshell's `IdleMonitor` (the Wayland idle-notify
+protocol, 5-minute timeout, honouring "stay awake" inhibitors) and the
+locked-or-not state the shell gives every plugin. It never asks for Omarchy's
+own idle service. Either way it learns one yes/no — away or not — and nothing
+about what you are doing: no keys, no pointer, no windows. Omatree reads no documents, no browser data, no shell history, and
 nothing outside the paths listed here.
 
 ## What other programs it runs
